@@ -617,9 +617,279 @@ def fig5_r5():
     save(fig, 'fig5_signal_quality')
 
 
+# =============================================================== R10 figures
+def fig1_r10():
+    H = 4.40
+    fig = plt.figure(figsize=(W, H)); ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis('off')
+    REND = fig.canvas.get_renderer()
+
+    def text(x, y, s, **kw):
+        kw.setdefault('va', 'center'); kw.setdefault('ha', 'center'); kw.setdefault('zorder', 6)
+        return ax.text(x, y, s, **kw)
+
+    def fit(t, maxw):
+        f0 = t.get_fontsize()
+        while t.get_window_extent(renderer=REND).width / fig.dpi > maxw and t.get_fontsize() > 5.5:
+            t.set_fontsize(t.get_fontsize() - 0.2)
+        if t.get_fontsize() < f0:
+            SHRUNK.append(('fig1', t.get_text()[:30], f0, round(t.get_fontsize(), 1)))
+        return t
+
+    def rect(x, y, w, h, fc='white', ec=INK, lw=0.6, z=3, hatch=None):
+        ax.add_patch(Rectangle((x, y), w, h, fc=fc, ec=ec, lw=lw, zorder=z, hatch=hatch))
+
+    def block_arrow(x0, x1, yc, h=0.16):
+        w = x1 - x0; hw = h * 0.45
+        pts = [(x0, yc - hw / 2), (x1 - 0.06, yc - hw / 2), (x1 - 0.06, yc - h / 2), (x1, yc), (x1 - 0.06, yc + h / 2),
+               (x1 - 0.06, yc + hw / 2), (x0, yc + hw / 2)]
+        ax.add_patch(Polygon(pts, closed=True, fc='white', ec=INK, lw=0.6, zorder=4))
+
+    # ---- panel a: pipeline strip -------------------------------------------------------------
+    top_a = H - 0.06
+    letter(None, 0.04 / W, top_a / H, 'a', fig=fig)
+    text(0.25, top_a - 0.07, 'Analysis pipeline (identical for all seven datasets)', ha='left', fontsize=7.2, fontweight='bold')
+    stages = [('Data', '7 public datasets\n196 participants'), ('Windows', '30 s long\n10 s step'),
+              ('Quality', '>= 80% valid beat\nintervals per\nwindow'),
+              ('Normalise', 'z-score vs. the\nsession\'s rest\n(default)'), ('Features', 'cardiac, EDA,\ntemperature,\nrespiration, motion'),
+              ('Models', 'logistic regr.;\nrandom forest;\nNormWear'), ('Evaluate', '6 protocols,\n5 controls,\nmixed models')]
+    n = len(stages); gap = 0.15; x0 = 0.12; bw = (W - 2 * x0 - (n - 1) * gap) / n; bh = 0.66
+    ytop = top_a - 0.22
+    for i, (t1, t2) in enumerate(stages):
+        x = x0 + i * (bw + gap)
+        rect(x, ytop - bh, bw, bh, fc='white')
+        rect(x, ytop - 0.17, bw, 0.17, fc='0.2', ec=INK)
+        fit(text(x + bw / 2, ytop - 0.085, f'{i + 1}  {t1}', fontsize=6.8, fontweight='bold', color='white'), bw - 0.06)
+        fit(text(x + bw / 2, ytop - 0.17 - (bh - 0.17) / 2, t2.replace('>=', '≥'), fontsize=5.9, color=INK, linespacing=1.15), bw - 0.06)
+        if i < n - 1:
+            block_arrow(x + bw + 0.015, x + bw + gap - 0.015, ytop - bh / 2)
+    bottom_a = ytop - bh
+
+    # ---- panel c: protocols ----------------------------------------------------------------------
+    top_c = bottom_a - 0.16
+    ax.add_line(Line2D([0.04, W - 0.04], [top_c + 0.07, top_c + 0.07], color='0.6', lw=0.4))
+    letter(None, 0.04 / W, top_c / H, 'b', fig=fig)
+    text(0.25, top_c - 0.07, 'Evaluation protocols and controls', ha='left', fontsize=7.2, fontweight='bold')
+    lx = W - 3.05
+    for fc, lab in (('black', 'training windows'), ('0.6', 'test windows'), ('white', 'not used (gap)')):
+        rect(lx, top_c - 0.115, 0.16, 0.09, fc=fc, lw=0.5)
+        t_ = text(lx + 0.2, top_c - 0.07, lab, ha='left', fontsize=5.9, color=INK)
+        lx += 0.2 + t_.get_window_extent(renderer=REND).width / fig.dpi + 0.18
+    LX = 2.25                                   # timeline starts here; row labels to the left
+    RW, TW, BG = 0.30, 0.50, 0.025              # rest width, task width, gap between blocks
+    day1 = [('rest', RW), ('easy', TW), ('hard', TW), ('easy', TW), ('hard', TW)]
+    day2 = [('rest', RW), ('hard', TW), ('easy', TW)]
+    xs1, x = [], LX
+    for nm, w in day1:
+        xs1.append((nm, x, w)); x += w + BG
+    D2 = x + 0.22
+    xs2, x = [], D2
+    for nm, w in day2:
+        xs2.append((nm, x, w)); x += w + BG
+    rh = 0.17; row_dy = 0.335
+    rows = ['Recording', 'Random windows', 'Same session', 'Later block (same day)', 'Another session', 'Population (LOSO)',
+            'Constant-block test', 'Repeated-condition test', 'Time-only baseline']
+    desc = ['two sessions; order varies by person', 'windows split at random within blocks',
+            'train: first k windows per block; test: later ones', 'same training windows; test: blocks 3–4',
+            'same training windows; test: day 2', 'train on other people; test this person',
+            'halves of ONE block labelled 0 / 1', 'two blocks of one condition labelled 0 / 1', 'the only feature is time in the session']
+    fill = {'rest': 'white', 'easy': 'white', 'hard': 'white'}
+    y0 = top_c - 0.36
+    for r, (title, dsc) in enumerate(zip(rows, desc)):
+        yc = y0 - r * row_dy
+        text(0.25, yc + 0.055, title, ha='left', fontsize=6.6, fontweight='bold')
+        fit(text(0.25, yc - 0.075, dsc, ha='left', fontsize=5.8, color=GRAY), LX - 0.35)
+        if r == 0:
+            for nm, xx, w in xs1 + xs2:
+                rect(xx, yc - rh / 2, w, rh, fc=fill[nm], lw=0.6)
+                text(xx + w / 2, yc, nm, fontsize=5.9)
+            text((xs1[0][1] + xs1[-1][1] + xs1[-1][2]) / 2, yc + 0.17, 'day 1', fontsize=5.9, color=GRAY)
+            text((xs2[0][1] + xs2[-1][1] + xs2[-1][2]) / 2, yc + 0.17, 'day 2', fontsize=5.9, color=GRAY)
+            for k, (nm, xx, w) in enumerate(xs1[1:]):
+                text(xx + w / 2, yc - 0.15, f'block {k + 1}', fontsize=6.0, color=GRAY)
+            text(D2 - 0.11, yc, '//', fontsize=6.5, color=GRAY)
+            continue
+        tasks1 = [b for b in xs1 if b[0] != 'rest']; tasks2 = [b for b in xs2 if b[0] != 'rest']
+        if title.startswith('Population'):
+            for _, xx, w in tasks1 + tasks2:
+                rect(xx, yc - rh / 2, w, rh, fc='0.6', lw=0.4)
+        elif title.startswith('Random'):
+            for _, xx, w in tasks1[:2]:
+                nwin = 10
+                for j in range(nwin):
+                    rect(xx + j * w / nwin, yc - rh / 2, w / nwin, rh, fc='black' if RNG.random() < 0.5 else '0.6', lw=0.0, ec='none')
+                rect(xx, yc - rh / 2, w, rh, fc='none', lw=0.4)
+        elif title.startswith('Same session'):
+            for _, xx, w in tasks1[:2]:
+                rect(xx, yc - rh / 2, 0.14, rh, fc='black', lw=0.4)
+                rect(xx + 0.14, yc - rh / 2, 0.06, rh, fc='white', lw=0.4)
+                rect(xx + 0.20, yc - rh / 2, w - 0.20, rh, fc='0.6', lw=0.4)
+        elif title.startswith('Later block'):
+            for _, xx, w in tasks1[:2]:
+                rect(xx, yc - rh / 2, 0.14, rh, fc='black', lw=0.4)
+                rect(xx + 0.14, yc - rh / 2, w - 0.14, rh, fc='white', lw=0.4)
+            for _, xx, w in tasks1[2:]:
+                rect(xx, yc - rh / 2, w, rh, fc='0.6', lw=0.4)
+        elif title.startswith('Another session'):
+            for _, xx, w in tasks1[:2]:
+                rect(xx, yc - rh / 2, 0.14, rh, fc='black', lw=0.4)
+                rect(xx + 0.14, yc - rh / 2, w - 0.14, rh, fc='white', lw=0.4)
+            for _, xx, w in tasks2:
+                rect(xx, yc - rh / 2, w, rh, fc='0.6', lw=0.4)
+        elif title.startswith('Constant-block'):
+            _, xx, w = tasks1[0]; h2 = w / 2
+            for k, xh in enumerate((xx, xx + h2)):
+                rect(xh, yc - rh / 2, 0.07, rh, fc='black', lw=0.4)
+                rect(xh + 0.07, yc - rh / 2, 0.035, rh, fc='white', lw=0.4)
+                rect(xh + 0.105, yc - rh / 2, h2 - 0.105, rh, fc='0.6', lw=0.4)
+                text(xh + 0.105 + (h2 - 0.105) / 2, yc, f'{k}', fontsize=6.0, color=INK)
+            ax.add_line(Line2D([xx + h2] * 2, [yc - rh / 2 - 0.03, yc + rh / 2 + 0.03], color=INK, lw=0.9, zorder=5))
+            text(tasks1[1][1] + 0.02, yc, 'labels 0 / 1 differ only in time: AUROC above 0.5 = drift or slow autocorrelation', ha='left', fontsize=5.8, color=GRAY)
+        elif title.startswith('Repeated-condition'):
+            for k, (_, xx, w) in enumerate((tasks1[0], tasks1[2])):
+                rect(xx, yc - rh / 2, 0.14, rh, fc='black', lw=0.4)
+                rect(xx + 0.14, yc - rh / 2, w - 0.14, rh, fc='0.6', lw=0.4)
+                text(xx + 0.14 + (w - 0.14) / 2, yc, f'{k}', fontsize=6.0, color=INK)
+            text(tasks1[2][1] + tasks1[2][2] + 0.06, yc, 'both blocks "easy": AUROC above 0.5 = block identity', ha='left', fontsize=5.8, color=GRAY)
+        elif title.startswith('Time-only'):
+            ax.add_patch(FancyArrowPatch((LX, yc), (xs2[-1][1] + xs2[-1][2], yc), arrowstyle='-|>', mutation_scale=7, lw=0.8, color=INK, zorder=5))
+            text(LX + 0.02, yc + 0.1, 'time since session start, scored under each protocol above', ha='left', fontsize=5.8, color=GRAY)
+    bottom = y0 - (len(rows) - 1) * row_dy - rh
+    assert bottom > 0.02, f'content runs off the bottom: {bottom}'
+    save(fig, 'fig1_design')
+
+
+def fig2_r10():
+    """Hard vs easy under each protocol. Physiology from the R7 run (k = 6, C = 1; same training windows for same-session
+    and cross-session/cross-block), clock from the clock-baseline run."""
+    pr = pd.read_csv(f'{R3}/r7_protocols_long.csv'); pr = pr[(pr.C == 1.0) & (pr.k.isna() | (pr.k == 6))]
+    gr = pd.read_csv(f'{R3}/gapreal_summary.csv', dtype={'gap': str})
+    cs = pd.read_csv(f'{R}/confirm/clock_baseline.csv')
+    mi = pd.read_csv(f'{R3}/r7_maus_inflation_long.csv'); lb = pd.read_csv(f'{R3}/r7_maus_lobpo_long.csv')
+    cw = pd.read_csv(f'{R3}/r7_cogwear_long.csv')
+    rows = []
+    def bt(ds, prot, rep):
+        v = cs[(cs.dataset == ds) & (cs.protocol == prot) & (cs.rep == rep)].groupby('pid').auc.mean().values
+        return boot(v)
+    for ds, lab, feats in (('UNIVERSE', 'UNIVERSE', 'all features'), ('UNIVERSE', 'UNIVERSE, cardiac only', 'cardiac only'), ('COGBCI', 'COG-BCI', 'all features')):
+        g = pr[(pr.dataset == ds) & (pr.features == feats)]
+        clk = {'random windows': gr[(gr.dataset == ds) & (gr.protocol == 'random windows') & (gr.rep == 'clock')]['mean'].iloc[0],
+               'same-session personal (1-min gap)': gr[(gr.dataset == ds) & (gr.protocol == 'same-session personal') & (gr.gap == '60') & (gr.rep == 'clock')]['mean'].iloc[0],
+               'population (LOSO)': bt(ds, 'population (LOSO)', 'clock')[0], 'cross-session personal': bt(ds, 'cross-session personal', 'clock')[0]}
+        for prot in ('random windows', 'same-session personal (1-min gap)', 'cross-session personal'):
+            v = g[g.protocol == prot].groupby('pid').auc.mean().values; m, lo, hi = boot(v)
+            rows.append((lab, prot, m, lo, hi, clk[prot], len(v)))
+        if feats == 'all features':   # population model scored on the identical other-session windows (exp3 cross-session run)
+            xs = pd.read_csv(f'/path/to/project/data/results_mini/mini/exp3_crosssession_{ds}_HC.csv')
+            xs = xs[(xs.k == 6) & (xs.cond == 'pop')]
+            v = xs.groupby('pid').auc.mean().values; m, lo, hi = boot(v)
+            rows.append((lab, 'population, another session', m, lo, hi, np.nan, len(v)))
+    for col, name, clk in (('same_session', 'same-session personal', 1.0), ('cross_block', 'cross-block (later blocks; same training windows)', 0.0)):
+        v = mi[(mi.dataset == 'MAUS_ECG') & (mi.rep == 'physiology')][col].values; m, lo, hi = boot(v)
+        rows.append(('MAUS', name, m, lo, hi, clk, len(v)))
+    v = lb[(lb.dataset == 'MAUS_ECG') & (lb.rep == 'physiology')].groupby('pid').auc.mean().values; m, lo, hi = boot(v)
+    rows.append(('MAUS', 'leave-one-block-pair-out', m, lo, hi, 0.0, len(v)))
+    a = cw[cw.features == 'all features'].dropna(subset=['same-session personal', 'cross-session personal'])
+    for col in ('same-session personal', 'cross-session personal', 'population, other day'):
+        aa = a.dropna(subset=[col]); m, lo, hi = boot(aa[col].values); rows.append(('CogWear', col, m, lo, hi, np.nan, len(aa)))
+    # group headers: what there was to detect in each dataset (Section 4.1)
+    HEAD = {'UNIVERSE': 'UNIVERSE: no heart-rate difficulty effect (−0.2 bpm)', 'COG-BCI': 'COG-BCI: heart-rate difficulty effect 2.1 bpm',
+            'MAUS': 'MAUS: heart-rate difficulty effect 3.4 bpm', 'CogWear': 'CogWear: Stroop vs. baseline (task vs. rest)'}
+    NAMES = {'same-session personal (1-min gap)': 'same session (1-min gap)', 'population, another session': 'population model, same windows of another session',
+             'population, other day': 'population model, same windows of another session',
+             'cross-session personal': 'another session', 'same-session personal': 'same session',
+             'cross-block (later blocks; same training windows)': 'later blocks, same day'}
+    fig = plt.figure(figsize=(W, 4.45)); ax = fig.add_axes([0.38, 0.10, 0.40, 0.89])
+    y = 0; ys = []; first = True
+    prev = None
+    for ds, name, p, lo, hi, c, nn in rows:
+        if prev is not None and ds != prev:
+            y -= 0.6 if ds not in HEAD else 1.15
+        if ds != prev and ds in HEAD:
+            ax.text(-0.03, y + 0.72, HEAD[ds], transform=ax.get_yaxis_transform(), ha='right', va='center', fontsize=6.1, fontweight='bold', color=INK)
+        prev = ds
+        if np.isfinite(lo):
+            ax.plot([lo, hi], [y, y], color=INK, lw=0.9, zorder=3)
+        ax.scatter([p], [y], zorder=4, label='physiological features' if first else None, **S2)
+        if np.isfinite(c):
+            ax.scatter([c], [y], zorder=6, label='time only' if first else None, marker='x', s=18, color='black', linewidth=1.0)
+        name = NAMES.get(name, name)
+        rl = name if ds in HEAD else ('cardiac features only · ' + name if 'cardiac only' in ds else f'{ds} · {name}')
+        ax.text(-0.03, y, rl, transform=ax.get_yaxis_transform(), ha='right', va='center', fontsize=6.0)
+        ax.text(1.015, y, f'n = {nn}', transform=ax.get_yaxis_transform(), ha='left', va='center', fontsize=5.6, color=GRAY)
+        ys.append(y); y -= 1; first = False
+    chance(ax, horizontal=False); ax.set_xlim(-0.03, 1.03); ax.set_ylim(min(ys) - 0.6, 1.15)
+    ax.set_yticks([]); ax.spines['left'].set_visible(False)
+    ax.set_xlabel('Within-person AUROC, hard vs. easy (MAUS: 3- vs. 0-back; CogWear: Stroop vs. baseline)', fontsize=6.5)
+    ax.legend(loc='upper left', bbox_to_anchor=(1.10, 1.0), fontsize=6.0, handletextpad=0.2)
+    pd.DataFrame(rows, columns=['dataset', 'protocol', 'physiology', 'lo', 'hi', 'clock', 'n']).to_csv(f'{D}/fig2_r10_values.csv', index=False)
+    save(fig, 'fig2_protocols')
+
+def fig3_r10():
+    # a: personal split-half null and the part shared across people (direction learned from other people), same test windows
+    n = pd.read_csv(f'{R3}/r6_drift_long.csv')
+    n['dataset'] = n.dataset.map({'COGBCI': 'COG-BCI', 'MPHRC': 'MultiPhysio-HRC', 'UNIVERSE': 'UNIVERSE', 'WESAD_CHEST': 'WESAD chest',
+                                  'WESAD_WRIST': 'WESAD wrist', 'MAUS_WRIST': 'MAUS wrist'})
+    n = n.groupby(['dataset', 'group', 'pid'])[['personal', 'population']].mean().reset_index()
+    groups = [('cardiac', dict(S1, facecolor='white'), 'cardiac'), ('eda', S4, 'EDA'), ('temp', dict(S3, facecolor='0.85'), 'skin temperature')]
+    dss = [('COG-BCI', 'COG-BCI\nchest'), ('MultiPhysio-HRC', 'MultiPhysio-\nHRC'), ('UNIVERSE', 'UNIVERSE\nwrist'),
+           ('WESAD chest', 'WESAD\nchest'), ('WESAD wrist', 'WESAD\nwrist'), ('MAUS wrist', 'MAUS\nwrist PPG')]
+    fig = plt.figure(figsize=(W, 4.1))
+    ax = fig.add_axes([0.095, 0.60, 0.88, 0.36]); vals = []
+    for i, (ds, _) in enumerate(dss):
+        for j, (g, st, nm) in enumerate(groups):
+            q = n[(n.dataset == ds) & (n.group == g)]
+            v = q.personal.values
+            if np.isfinite(v).sum() < 5:
+                continue
+            x = i + (j - 1) * 0.25
+            m, lo, hi = boot(v); point(ax, x - 0.045, m, lo, hi, st, label=nm if ds == 'UNIVERSE' else None)
+            pm, plo, phi = boot(q.population.values)
+            ax.plot([x + 0.065, x + 0.065], [plo, phi], color='0.6', lw=0.7, zorder=2)
+            ax.plot([x - 0.045, x + 0.025], [m, pm], color='0.55', lw=0.5, zorder=2)
+            ax.plot([x + 0.025, x + 0.105], [pm, pm], color=INK, lw=1.5, solid_capstyle='butt', zorder=5,
+                    label='shared-direction test (direction learned from others)' if (ds, g) == ('COG-BCI', 'cardiac') else None)
+            vals.append(dict(dataset=ds, group=g, mean=m, lo=lo, hi=hi, population=pm, pop_lo=plo, pop_hi=phi, n=int(np.isfinite(v).sum())))
+    pd.DataFrame(vals).to_csv(f'{D}/fig3a_r10_values.csv', index=False)
+    chance(ax); ax.set_ylim(0.3, 1.0); ax.set_xlim(-0.5, len(dss) - 0.5)
+    ax.set_xticks(range(len(dss))); ax.set_xticklabels([s_ for _, s_ in dss], fontsize=5.9)
+    ax.set_ylabel('AUROC, no load difference\n(constant-block test)')
+    h, l = ax.get_legend_handles_labels(); order = [l.index(x) for x in ('cardiac', 'EDA', 'skin temperature', 'shared-direction test (direction learned from others)')]
+    ax.legend([h[o] for o in order], [l[o] for o in order], loc='lower right', fontsize=5.8, handletextpad=0.3, borderaxespad=0.2,
+              ncol=2, columnspacing=0.8, handlelength=1.2, labelspacing=0.3)
+    letter(None, 0.005, 0.99, 'a', fig=fig)
+    # c: same-condition, different blocks
+    ma = pd.read_csv(f'{R}/prereg_r2/MAUS_prereg.csv'); sl = pd.read_csv(f'{R3}/r5_samelevel_ds007554_summary.csv', dtype={'gap': str, 'apart': str})
+    rows = [('MAUS · finger EDA (two 0-, 2- or 3-back blocks)', ma.loc[6, 'estimate'], *_ci_str(ma.loc[6, 'ci']), S4),
+            ('MAUS · wrist PPG cardiac', ma.loc[7, 'estimate'], *_ci_str(ma.loc[7, 'ci']), dict(S1, facecolor='white')),
+            ('MAUS · torso ECG cardiac', ma.loc[5, 'estimate'], *_ci_str(ma.loc[5, 'ci']), dict(S1, facecolor='white'))]
+    for ap, lab in (('1', 'adjacent repetitions'), ('2', 'repetitions two apart')):
+        for gp, st, gl in (('orig', dict(S1, facecolor='white'), ''), ('60', dict(S1, facecolor='0.6'), ', 1-min gap')):
+            q = sl[(sl.apart == ap) & (sl.gap == gp)].iloc[0]
+            rows.append((f'ds007554 · chest ECG, {lab}{gl}', q.auc, *_ci_str(q.ci), st))
+    ax = fig.add_axes([0.40, 0.08, 0.40, 0.32])
+    for i, (lab, m, lo, hi, st) in enumerate(rows):
+        y = len(rows) - 1 - i; point(ax, m, y, lo, hi, dict(st, s=18), horizontal=True)
+        ax.text(-0.03, y, lab, transform=ax.get_yaxis_transform(), ha='right', va='center', fontsize=6.0)
+    chance(ax, horizontal=False); ax.set_xlim(0.3, 1.0); ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.set_yticks([]); ax.spines['left'].set_visible(False)
+    ax.set_xlabel('AUROC separating two blocks of the same condition (repeated-condition test)', fontsize=6.5)
+    letter(None, 0.005, 0.455, 'b', fig=fig)
+    ax0 = fig.add_axes([0, 0, 1, 1], facecolor='none'); ax0.axis('off')
+    ax0.add_line(Line2D([0.01, 0.99], [0.47, 0.47], color='0.6', lw=0.4))
+    pd.DataFrame([r[:4] for r in rows], columns=['row', 'auc', 'lo', 'hi']).to_csv(f'{D}/fig3b_r10_values.csv', index=False)
+    save(fig, 'fig3_block_identity')
+
+def fig4_r10():
+    fig2_r5()
+    import shutil
+    for ext in ('png', 'pdf'):
+        shutil.copy(f'{FIG}/fig2_effects.{ext}', f'{FIG}/fig4_effects.{ext}')
+
+
 if __name__ == '__main__':
     os.environ.setdefault('DATA_ROOT', '/path/to/project/data/raw')
-    which = sys.argv[1:] or ['1', '2_r5', '3_r5', '4_r5', '5_r5']
+    which = sys.argv[1:] or ['1_r10', '2_r10', '3_r10', '4_r10', '5_r5']
     for k in which:
         globals()[f'fig{k}'](); print('done fig', k, flush=True)
     print('shrunk:', SHRUNK)

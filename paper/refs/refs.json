@@ -1095,5 +1095,137 @@
   "page": "136",
   "type": "journal-article",
   "publisher": "Frontiers Media SA"
+ },
+ "owida2026": {
+  "doi": "10.3390/s26227340",
+  "authors": [
+   "Owida, H.A.",
+   "Alsarhan, A.",
+   "Banat, M.",
+   "Al-Fraihat, D.",
+   "Algarni, A."
+  ],
+  "title": "Revealing Misclassification of Exercise Sessions in Wearable Stress Detection for Automated Insulin Delivery",
+  "journal": "Sensors",
+  "journal_full": "Sensors",
+  "year": 2026,
+  "volume": "26",
+  "issue": "22",
+  "page": "7340",
+  "type": "journal-article",
+  "publisher": "MDPI AG"
+ },
+ "trust2026": {
+  "doi": "10.3390/s26206425",
+  "authors": [
+   "Papamentzelopoulos, S.",
+   "Nikoletseas, S."
+  ],
+  "title": "Trustworthy Stress Detection from Wearable Sensor Signals for Preventive Anxiety Monitoring: Subject-Independent Accuracy and Calibrated Confidence with the Autonomic-Branch Quantum-Graph Network",
+  "journal": "Sensors",
+  "journal_full": "Sensors",
+  "year": 2026,
+  "volume": "26",
+  "issue": "20",
+  "page": "6425",
+  "type": "journal-article",
+  "publisher": "MDPI AG"
+ },
+ "braganca2022": {
+  "doi": "10.3390/s22062360",
+  "authors": [
+   "Bragança, H.",
+   "Colonna, J.G.",
+   "Oliveira, H.A.B.F.",
+   "Souto, E."
+  ],
+  "title": "How Validation Methodology Influences Human Activity Recognition Mobile Systems",
+  "journal": "Sensors",
+  "journal_full": "Sensors",
+  "year": 2022,
+  "volume": "22",
+  "issue": "6",
+  "page": "2360",
+  "type": "journal-article",
+  "publisher": "MDPI AG"
+ },
+ "em2026": {
+  "doi": "10.3390/make8110379",
+  "authors": [
+   "Em, P.P.",
+   "Teoh, T.S."
+  ],
+  "title": "Partition Choice Accounts for Fifty-Two Accuracy Points in Wearable Driving Context Classification",
+  "journal": "Mach. Learn. Knowl. Extr.",
+  "journal_full": "Machine Learning and Knowledge Extraction",
+  "year": 2026,
+  "volume": "8",
+  "issue": "11",
+  "page": "379",
+  "type": "journal-article",
+  "publisher": "MDPI AG"
+ },
+ "bahameish2024": {
+  "doi": "10.3390/s24103210",
+  "authors": [
+   "Bahameish, M.",
+   "Stockman, T.",
+   "Requena Carrión, J."
+  ],
+  "title": "Strategies for Reliable Stress Recognition: A Machine Learning Approach Using Heart Rate Variability Features",
+  "journal": "Sensors",
+  "journal_full": "Sensors",
+  "year": 2024,
+  "volume": "24",
+  "issue": "10",
+  "page": "3210",
+  "type": "journal-article",
+  "publisher": "MDPI AG"
+ },
+ "dehghani2019": {
+  "doi": "10.3390/s19225026",
+  "authors": [
+   "Dehghani, A.",
+   "Sarbishei, O.",
+   "Glatard, T.",
+   "Shihab, E."
+  ],
+  "title": "A Quantitative Comparison of Overlapping and Non-Overlapping Sliding Windows for Human Activity Recognition Using Inertial Sensors",
+  "journal": "Sensors",
+  "journal_full": "Sensors",
+  "year": 2019,
+  "volume": "19",
+  "issue": "22",
+  "page": "5026",
+  "type": "journal-article",
+  "publisher": "MDPI AG"
+ },
+ "oliver2025": {
+  "arxiv": "2502.18733",
+  "authors": [
+   "Oliver, E.",
+   "Dakshit, S."
+  ],
+  "title": "Cross-Modality Investigation on WESAD Stress Classification",
+  "year": 2025,
+  "type": "preprint"
+ },
+ "furukawa2025": {
+  "doi": "10.3390/s25144411",
+  "authors": [
+   "Furukawa, K.",
+   "Shui, X.",
+   "Li, M.",
+   "Zhang, D."
+  ],
+  "title": "Utilizing Tympanic Membrane Temperature for Earphone-Based Emotion Recognition",
+  "journal": "Sensors",
+  "journal_full": "Sensors",
+  "year": 2025,
+  "volume": "25",
+  "issue": "14",
+  "page": "4411",
+  "type": "journal-article",
+  "publisher": "MDPI AG"
  }
 }

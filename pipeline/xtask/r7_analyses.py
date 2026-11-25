@@ -146,7 +146,7 @@ def stage_protocols():
 def stage_maus():
     blocks = {'0a': 'trial1', '3a': 'trial3', '3b': 'trial5', '0b': 'trial6'}   # palindrome 0-2-3-2-3-0
     # in every fold the order of the two conditions is reversed between training and test (palindrome), so the clock scores 0;
-    # 'halves' = first pair vs second pair (the cross-block protocol), 'crossed' = training blocks 1st and 4th vs test 2nd and 3rd
+    # 'halves' = first pair vs second pair (the cross-block protocol), 'crossed' = training blocks 1st and 3rd (or 2nd and 4th) in time order
     folds = [(('0a', '3a'), ('0b', '3b'), 'halves'), (('0b', '3b'), ('0a', '3a'), 'halves'),
              (('0a', '3b'), ('0b', '3a'), 'crossed'), (('0b', '3a'), ('0a', '3b'), 'crossed')]
     rows, inf = [], []

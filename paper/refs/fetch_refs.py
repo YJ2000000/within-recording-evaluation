@@ -19,15 +19,16 @@ REFS = {
  'charlton2022': '10.1109/JPROC.2022.3149785', 'reiss2019': '10.3390/s19143079', 'hopko2022': '10.3389/frobt.2022.799522',
  'landi2018': '10.1016/j.mechatronics.2018.07.012', 'munoz2015': '10.1371/journal.pone.0138921', 'vandooren2012': '10.1016/j.physbeh.2012.01.020',
  'matuz2021': '10.1371/journal.pone.0238670', 'white2023': '10.3390/s23136077', 'christensen2012': '10.1016/j.neuroimage.2011.07.091', 'brouwer2015': '10.3389/fnins.2015.00136',
+ 'owida2026': '10.3390/s26227340', 'furukawa2025': '10.3390/s25144411', 'trust2026': '10.3390/s26206425', 'braganca2022': '10.3390/s22062360', 'em2026': '10.3390/make8110379', 'bahameish2024': '10.3390/s24103210', 'dehghani2019': '10.3390/s19225026',
 }
-ARXIV = {'maus2021': '2111.02561', 'normwear2024': '2412.09758', 'wang2024': '2405.00213', 'shi2026': '2609.30721', 'cogadapt2026': '2605.22774',
+ARXIV = {'oliver2025': '2502.18733', 'maus2021': '2111.02561', 'normwear2024': '2412.09758', 'wang2024': '2405.00213', 'shi2026': '2609.30721', 'cogadapt2026': '2605.22774',
          'safeeda2026': '2610.01692', 'clare2024': '2404.17098', 'mphrc_arxiv': '2510.00703', 'mocas_arxiv': '2210.03065'}
 def name(a):
     fam = a.get('family', ''); giv = a.get('given', '')
     ini = ''.join(p[0] + '.' for p in re.split(r'[\s\-]+', giv) if p) if giv else ''
     return f'{fam}, {ini}'.strip(', ') if fam else a.get('name', '')
 import os
-out = json.load(open('/path/to/project/paper/refs/refs.json')) if os.path.exists('/path/to/project/paper/refs/refs.json') else {}
+out = json.load(open('refs/refs.json')) if os.path.exists('refs/refs.json') else {}
 out = {k: v for k, v in out.items() if 'error' not in v}
 def get(url):
     for i in range(7):
@@ -58,7 +59,7 @@ for k, doi in REFS.items():
     out[k] = dict(doi=doi, authors=au, title=html.unescape(re.sub('<[^>]+>', '', (j.get('title') or [''])[0])), journal=(j.get('short-container-title') or j.get('container-title') or [''])[0],
                   journal_full=(j.get('container-title') or [''])[0], year=yr, volume=j.get('volume', ''), issue=j.get('issue', ''), page=j.get('page', '') or j.get('article-number', ''),
                   type=j.get('type'), publisher=j.get('publisher'))
-    json.dump(out, open('/path/to/project/paper/refs/refs.json', 'w'), indent=1, ensure_ascii=False)
+    json.dump(out, open('refs/refs.json', 'w'), indent=1, ensure_ascii=False)
     time.sleep(1.0)
 for k, aid in ARXIV.items():
     if k in out:
@@ -71,11 +72,11 @@ for k, aid in ARXIV.items():
         p = full.split(); return f'{p[-1]}, ' + ''.join(q[0] + '.' for q in p[:-1])
     yr = re.search(r'<published>(\d{4})', ent).group(1)
     out[k] = dict(arxiv=aid, authors=[nm(a) for a in au], title=t, year=int(yr), type='preprint')
-    json.dump(out, open('/path/to/project/paper/refs/refs.json', 'w'), indent=1, ensure_ascii=False)
+    json.dump(out, open('refs/refs.json', 'w'), indent=1, ensure_ascii=False)
     time.sleep(4)
 out['pedregosa2011'] = dict(authors=['Pedregosa, F.', 'Varoquaux, G.', 'Gramfort, A.', 'Michel, V.', 'Thirion, B.', 'Grisel, O.', 'Blondel, M.', 'Prettenhofer, P.', 'Weiss, R.', 'Dubourg, V.'],
                             et_al=True, title='Scikit-learn: Machine Learning in Python', journal='J. Mach. Learn. Res.', year=2011, volume='12', page='2825–2830', type='journal-article')
 out['holm1979'] = dict(authors=['Holm, S.'], title='A Simple Sequentially Rejective Multiple Test Procedure', journal='Scand. J. Stat.', year=1979, volume='6', page='65–70', type='journal-article')
-json.dump(out, open('/path/to/project/paper/refs/refs.json', 'w'), indent=1, ensure_ascii=False)
+json.dump(out, open('refs/refs.json', 'w'), indent=1, ensure_ascii=False)
 for k, v in out.items():
     print(k, '|', v.get('year'), '|', (v.get('authors') or ['?'])[0], '|', v.get('title', v.get('error'))[:95], '|', v.get('journal', v.get('arxiv', '')))
